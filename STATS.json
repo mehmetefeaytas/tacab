@@ -1,0 +1,56 @@
+{
+  "name": "TACAB v2 (public)",
+  "version": "2.0.0",
+  "total": 3018,
+  "by_group": {
+    "citation_qa": 1796,
+    "knowledge_mcq": 749,
+    "claim_verification": 473
+  },
+  "by_task": {
+    "open_qa": 1161,
+    "cloze_mcq": 749,
+    "claim_verification": 473,
+    "grounded_qa": 446,
+    "tck_qa": 150,
+    "adversarial": 39
+  },
+  "by_source": {
+    "sinanelms/turkish-legal-eval-master-1000": 1000,
+    "turkhukuk/hukukbert-cloze-benchmark": 749,
+    "RUHSAT-Bench (alicetinkaya76/ruhsat-bench, v7a)": 473,
+    "CtnkyaABC/turkish-law-corpus#benchmark": 446,
+    "sinanelms/turkish-legal-tum-hukuk-bench#test_200": 200,
+    "hzfokyn/tck-qa-benchmark-v2": 150
+  },
+  "by_license": {
+    "Apache-2.0": 1200,
+    "CC-BY-4.0": 1069,
+    "MIT": 749
+  },
+  "answerable": 3018,
+  "unanswerable": 0,
+  "with_options": 749,
+  "with_gold_citation": 2180,
+  "with_gold_keywords": 1796,
+  "with_context": 596,
+  "adversarial": 39,
+  "claim_verification": 473,
+  "raw_counts_by_source": {
+    "CtnkyaABC": 446,
+    "TCK-QA": 150,
+    "tum_hukuk": 200,
+    "master1000": 1000,
+    "hukukbert": 750,
+    "RUHSAT": 473
+  },
+  "duplicates_removed": 1,
+  "duplicates_detail": {
+    "turkhukuk/hukukbert-cloze-benchmark <- turkhukuk/hukukbert-cloze-benchmark": 1
+  },
+  "notes": [
+    "All items come from public permissively licensed sources.",
+    "turklegal-llm-bench is an exact ARC-format re-release of hukukbert-cloze-benchmark and was removed by deduplication.",
+    "No public source in this release contains reliable answerable=false items; the abstention group is therefore empty and the scorer redistributes its weight."
+  ]
+}

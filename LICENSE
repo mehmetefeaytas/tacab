@@ -1,0 +1,17 @@
+TACAB v2 — Turkish Attribution-Faithfulness and Abstention Benchmark
+
+Copyright (c) 2026 Mehmet Efe Aytaş and TACAB contributors
+
+The TACAB v2 compilation (schema, item selection, documentation, and scorer) is licensed
+under the Creative Commons Attribution 4.0 International License (CC-BY-4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Individual items remain subject to the licenses of their source datasets:
+- CtnkyaABC/turkish-law-corpus#benchmark: CC-BY-4.0
+- hzfokyn/tck-qa-benchmark-v2: CC-BY-4.0
+- sinanelms/turkish-legal-tum-hukuk-bench#test_200: Apache-2.0
+- sinanelms/turkish-legal-eval-master-1000: Apache-2.0
+- turkhukuk/hukukbert-cloze-benchmark: MIT
+- RUHSAT-Bench (alicetinkaya76/ruhsat-bench v7a): CC-BY-4.0
+
+See LICENSE_NOTES.md for full attribution notices and third-party license texts.
