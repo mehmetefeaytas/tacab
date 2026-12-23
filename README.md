@@ -4,7 +4,7 @@ language:
 - tr
 task_categories:
 - question-answering
-- multiple-choice-qa
+- multiple-choice
 - text-classification
 tags:
 - legal
