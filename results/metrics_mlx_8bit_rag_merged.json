@@ -1,0 +1,54 @@
+{
+  "n": 1946,
+  "citation_hit_rate": 0.5707,
+  "keyword_coverage": 0.6345,
+  "unsupported_citation_rate": 0.024,
+  "over_refusal_rate": 0.1025,
+  "abstention_accuracy": 0.9848,
+  "hallucinated_citation_on_unknown": 0.0152,
+  "total_citations": 1374,
+  "unsupported_citations": 33,
+  "by_source": {
+    "udfbelge/evalset_v1": {
+      "n": 300,
+      "ans_n": 168,
+      "refused": 5,
+      "cite_n": 168,
+      "cite_ok": 125,
+      "kw_n": 168,
+      "kw_ok": 134,
+      "unk_n": 132,
+      "unk_ok": 130,
+      "unk_hall": 2
+    },
+    "CtnkyaABC/turkish-law-corpus": {
+      "n": 446,
+      "ans_n": 446,
+      "refused": 1,
+      "cite_n": 446,
+      "cite_ok": 362,
+      "kw_n": 446,
+      "kw_ok": 321
+    },
+    "sinanelms/turkish-legal-eval-master-1000": {
+      "n": 1000,
+      "ans_n": 1000,
+      "refused": 107,
+      "cite_n": 183,
+      "cite_ok": 30,
+      "kw_n": 1000,
+      "kw_ok": 629
+    },
+    "sinanelms/turkish-legal-tum-hukuk-bench": {
+      "n": 200,
+      "ans_n": 200,
+      "refused": 73,
+      "cite_n": 200,
+      "cite_ok": 52,
+      "kw_n": 200,
+      "kw_ok": 67
+    }
+  },
+  "tacab_score": 76.5,
+  "predictions_matched": 1946
+}
