@@ -99,3 +99,32 @@ python3 Training/scripts/score_tacab.py \
   --predictions Training/results/tacab-2026-12-23/predictions_mlx_8bit_full.jsonl \
   --json-out Training/results/tacab-2026-12-23/metrics_mlx_8bit_full.json
 ```
+
+---
+
+## RAG künye eşleme (24.12.2026) — grounded kategorisi düzeltmesi
+
+**Sorun:** `grounded` maddelerinde (488) bağlam metni kanun adı/madde numarası olmadan geliyor; model içeriği
+doğru özetliyor ama künyeyi yanlış uyduruyor (6136 m. 10 yerine m. 4 gibi). Tam koşuda atıf isabeti %12.
+
+**Çözüm (yeniden eğitim yok):** `Training/scripts/tacab_rag.py` — bağlam metnini cihaz korpusunda (40.496 madde,
+kelime ters indeksi + substring doğrulama) eşler, kanun no + kanun adı + madde başlığını bağlama ekler.
+Eşleşen 446 Ctnkya bağlamının 424'ü bulundu, altın atıfla uyum 414/446 (%93).
+
+| Metrik | Tam koşu (RAG'sız) | RAG grounded ile birleşik |
+|---|---:|---:|
+| `tacab_score` | 62,3 | **76,5** |
+| `citation_hit_rate` | %22,7 | **%57,1** |
+| grounded atıf isabeti | 57/488 | **362/446 (%81)** |
+| `keyword_coverage` | %62,1 | %63,5 |
+| `unsupported_citation_rate` | %3,56 | **%2,40** |
+| `abstention_accuracy` | %98,5 | %98,5 |
+| `hallucinated_citation_on_unknown` | %1,5 | %1,5 |
+
+Dosyalar: `predictions_mlx_8bit_rag_grounded.jsonl` (446 madde), `predictions_mlx_8bit_rag_merged.jsonl`
+(RAG grounded + diğerleri tam koşu), `metrics_mlx_8bit_rag_merged.json`.
+Komut: `run_tacab_mlx.py --rag-context --only grounded --limit 446 --out …`.
+Not: 446 Ctnkya maddesinin 5'i korpus dışı (avukatlık/emlak/ficir kanunları) — orada model kendi bilgisine düşüyor.
+
+Kalan boşluk: `open` kategorisi (1.161 madde, altın atıf 383, isabet %21) ve `master-1000`/`tum-hukuk` (atıf %16–26) —
+bunlar hukuki muhakeme/çok atıflı uzun yanıt soruları; araç döngüsü ya da v4 SFT gerektirir.
