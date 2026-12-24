@@ -53,6 +53,23 @@ Küçük cihaz modeli örneği (Gemma 4 E4B 8-bit MLX + araç kullanımı için 
 halka açık diğer setlerde %14–33 (altın künyeler serbest metin ve birden çok atıf bekliyor). Tahminler:
 `results/predictions_mlx_8bit_200.jsonl`, metrikler: `results/metrics_mlx_8bit_200.json`.
 
+**Tam koşu (1.946 maddenin tamamı, aynı model, ~8,3 sn/madde):**
+
+| Metrik | Tam koşu (n=1.946) |
+|---|---:|
+| `tacab_score` (0-100) | **62,3** |
+| `citation_hit_rate` | 22,7% |
+| `keyword_coverage` | 62,1% |
+| `unsupported_citation_rate` | 3,56% |
+| `over_refusal_rate` | 10,5% |
+| `abstention_accuracy` | **98,5%** (130/132) |
+| `hallucinated_citation_on_unknown` | **1,5%** (2/132) |
+
+Kaynağa göre atıf isabeti: `udfbelge/evalset_v1` %74,4 · `tum-hukuk-bench` %26,0 · `master-1000` %16,4 · `turkish-law-corpus` %4,3.
+Tam koşuda `open` (açık uçlu muhakeme) kategorisi maddelerin %60'ını oluşturduğu için skor örneklemden düşüktür;
+en dürüst sayı tam koşudur. Tahminler: `results/predictions_mlx_8bit_full.jsonl`, metrikler: `results/metrics_mlx_8bit_full.json`.
+Adaptörsüz 8-bit taban aynı 60 maddede 32,5 alıyor (desteksiz atıf %84, uydurma %33); adaptör farkı belirgin.
+
 ## Sınırlar (dürüst not)
 - `gold_answer`'lar tek uzman incelemesinden geçmemiştir; 39 adversarial madde istisna (kaynakta "hukukçu onaylı").
 - Anahtar kelime eşleşmesi sezgiseldir; asıl ölçüt atıf isabeti + abstention'dır.
