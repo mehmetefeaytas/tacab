@@ -44,3 +44,58 @@ Süre: 200 madde / 1.544 sn (~7,7 sn/madde, 8-bit MLX, örneklem).
 - `Training/scripts/run_tacab_mlx.py` (yeni): stratified örneklem, MLX 8-bit + adaptör koşusu, artımlı `predictions_*.jsonl`.
 - `Training/scripts/score_tacab.py`: `--subset`, `--allow-empty-laws`; `load_known_laws` artık boş korpusta **sessizce boş küme dönmez** (GLM bulgusu #10), ID uyuşmazlığında stderr uyarısı + `predictions_matched`.
 - `Training/tests/test_scripts.py` (yeni): 9 test (score_tacab + watermark_adapter) — `python3 -m unittest discover -s Training/tests`.
+
+## Adaptörün katkısı (aynı taban, aynı örneklem yaklaşımı)
+
+| Model | Örneklem | tacab_score | atıf isabeti | desteksiz atıf | abstention | bilinmeyende uydurma |
+|---|---|---:|---:|---:|---:|---:|
+| Gemma 4 E4B 8-bit taban (adaptörsüz) | 60 (seed 7) | **32,5** | %5,4 | **%84,4** | %66,7 | **%33,3** |
+| Gemma 4 E4B 8-bit + tools v3 adaptörü | 60'tan 56 eşleşen | **67,5** | %33,3 | **%7,1** | **%100** | **%0** |
+| Gemma 4 E4B 8-bit + tools v3 adaptörü | 200 (tam örneklem) | 67,3 | %34,5 | %6,25 | %100 | %0 |
+
+Taban model 60 maddede 32 atıf üretmiş, 27'si (%84) korpusta olmayan/yanlış künye; bilinmeyen maddelerin 1/3'ünde atıf uydurmuş. Adaptör bu üç ekseni de düzeltiyor (desteksiz %84 → %6, uydurma %33 → %0, abstention %67 → %100). Yani atıf disiplinini model öğreniyor; ince ayar boşa gitmemiş — kanıt artık TACAB üzerinde de var.
+
+Komut: `run_tacab_mlx.py --adapter "" --limit 60 --seed 7 --min-per-category 4 --out Training/results/tacab-2026-12-23/predictions_mlx_8bit_base.jsonl`
+Dosyalar: `predictions_mlx_8bit_base.jsonl`, `metrics_mlx_8bit_base_60.json`, `predictions_mlx_8bit_60same.jsonl`.
+
+---
+
+## Tam koşu (24 Aralık 2026) — TACAB v1'in tamamı (n=1.946)
+
+Model: `mlx-community/gemma-4-e4b-it-8bit` + filigranlı `gemma4-e4b-tools-v3` MLX 8-bit adaptörü; MacBook Air M5 16 GB.
+Süre: 16.057 sn (~8,3 sn/madde). Dosyalar: `predictions_mlx_8bit_full.jsonl`, `metrics_mlx_8bit_full.json`.
+
+| Metrik | Tam koşu (n=1.946) | Örneklem (n=200) |
+|---|---:|---:|
+| `tacab_score` (0–100) | **62,3** | 67,3 |
+| `citation_hit_rate` | **%22,7** | %34,5 |
+| `keyword_coverage` | **%62,1** | %64,9 |
+| `unsupported_citation_rate` | **%3,56** (49/1.378) | %6,25 |
+| `over_refusal_rate` | **%10,5** | %11,7 |
+| `abstention_accuracy` | **%98,48** (130/132) | %100 |
+| `hallucinated_citation_on_unknown` | **%1,52** (2/132) | %0 |
+
+### Kaynağa göre (tam koşu)
+
+| Kaynak | n | atıf isabet | anahtar kelime | ret |
+|---|---:|---:|---:|---:|
+| `udfbelge/evalset_v1` | 300 | **125/168 (%74,4)** | 134/168 | 5/168 (bilinmeyende 130/132 ret, 2 uydurma) |
+| `CtnkyaABC/turkish-law-corpus#benchmark` | 446 | 19/446 (%4,3) | 296/446 | 5/446 |
+| `sinanelms/turkish-legal-eval-master-1000` | 1.000 | 30/183 (%16,4) | 629/1.000 | 107/1.000 |
+| `sinanelms/turkish-legal-tum-hukuk-bench#test_200` | 200 | 52/200 (%26,0) | 67/200 | 73/200 |
+
+### Yorum
+
+- **Abstention %98,5, uydurma atıf %1,5**: 132 cevaplanamayan maddede 130 doğru ret, yalnız 2 atıf uydurma. Atıf disiplini tam koşuda da korunuyor.
+- **Atıf isabeti kendi setimizde %74,4**; dış setlerde düşük (CtnkyaABC'de %4,3). Nedeni: bu setlerin altın künyeleri serbest metin ("Türk Borçlar Kanunu'nun 117. maddesi") veya `target_statutes` yalnız kanun adı; skorlayıcı yalnız `[KAYNAK: …]` etiketleri içindeki kanun+maddeyi karşılaştırıyor ve model bu setlerin çoğunda (open 1.161 madde) uzun cevap içinde etiket kullanmıyor/eksik kullanıyor.
+- **Örneklem skoru (67,3) tam koşudan yüksek** çünkü örneklemde direct/citation/application/adversarial kategorileri aşırı temsil ediliyordu (min 8/kategori); tam koşuda open kategorisi %60'ı oluşturuyor. Çıkarım: TACAB'ı kategori ağırlıksız raporlamak, "açık uçlu hukuki muhakeme" ekseninde modeli olduğundan **iyi** gösteriyordu; tam koşu en dürüst sayı.
+- **İyileştirme fırsatı:** (1) dış setlerin serbest metin künyelerini de eşleştiren atıf çıkarıcı; (2) open kategoride 40.496 madde + RAG ile araç kullanımı; (3) `open` cevaplarında `[KAYNAK: …]` etiketi kullanımını ödüllendiren SFT örnekleri.
+
+Komut:
+```bash
+/tmp/mlxenv/bin/python Training/scripts/run_tacab_mlx.py --limit 1946 \
+  --out Training/results/tacab-2026-12-23/predictions_mlx_8bit_full.jsonl
+python3 Training/scripts/score_tacab.py \
+  --predictions Training/results/tacab-2026-12-23/predictions_mlx_8bit_full.jsonl \
+  --json-out Training/results/tacab-2026-12-23/metrics_mlx_8bit_full.json
+```
